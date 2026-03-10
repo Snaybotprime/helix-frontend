@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Dark theme (default) */
+  --color-canvas: #0D0D14;
+  --color-panel: #12121A;
+  --color-panel-hover: #1A1A2E;
+  --color-border: #2A2A3C;
+  --color-foreground: #E0E0E8;
+  --color-secondary: #8888A0;
+  --color-muted: #555566;
+  --accent: #4A90D9;
+  --color-success: #00C853;
+  --color-danger: #FF3B3B;
+  --color-warning: #FFB300;
+}
+
+[data-color-mode="light"] {
+  /* FT-inspired warm cream */
+  --color-canvas: #FFF1E5;
+  --color-panel: #F6E9D8;
+  --color-panel-hover: #EDE0D4;
+  --color-border: #CCC1B7;
+  --color-foreground: #33302E;
+  --color-secondary: #66605C;
+  --color-muted: #9E9891;
+  --accent: #4A90D9;
+  --color-success: #0A8043;
+  --color-danger: #CC0000;
+  --color-warning: #E6A200;
+}
+
+[data-theme="bloomberg"] {
+  --accent: #FF8C00;
+}
+
+.panel-accent {
+  border-bottom: 2px solid var(--accent);
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-foreground);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  @apply font-sans antialiased;
+}
