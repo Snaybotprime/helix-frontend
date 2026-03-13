@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Sun, Moon } from 'lucide-react';
 
 export default function ThemeToggle() {
   const [colorMode, setColorMode] = useState(() => {
@@ -28,10 +29,10 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="text-secondary hover:text-foreground text-xs px-2 py-1 border border-border rounded transition-colors"
+      className="btn-icon"
       title={`Switch to ${colorMode === 'dark' ? 'light' : 'dark'} mode`}
     >
-      {colorMode === 'dark' ? '☀️' : '🌙'}
+      {colorMode === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
     </button>
   );
 }

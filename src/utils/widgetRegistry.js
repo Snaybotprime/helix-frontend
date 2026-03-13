@@ -25,7 +25,7 @@ export const WIDGETS = {
     'ComplianceStatusPanel',
     'compliance',
     ['sv', 'operator'],
-    { w: 12, h: 4, minW: 6, minH: 3 },
+    { w: 12, h: 5, minW: 6, minH: 3 },
     'High-level compliance posture and portfolio status.'
   ),
   lockMintPortfolio: createWidget(
@@ -179,17 +179,17 @@ const createLayoutItem = (widgetId, x, y) => {
 
 export const DEFAULT_LAYOUTS = {
   sv: [
-    { i: 'overview', x: 0, y: 0, w: 12, h: 5, minW: WIDGETS.overview.defaultLayout.minW, minH: WIDGETS.overview.defaultLayout.minH },
-    { i: 'lockMintPortfolio', x: 0, y: 5, w: 6, h: 4, minW: WIDGETS.lockMintPortfolio.defaultLayout.minW, minH: WIDGETS.lockMintPortfolio.defaultLayout.minH },
-    { i: 'vestingTracker', x: 6, y: 5, w: 6, h: 4, minW: WIDGETS.vestingTracker.defaultLayout.minW, minH: WIDGETS.vestingTracker.defaultLayout.minH },
-    { i: 'pccPosition', x: 0, y: 9, w: 6, h: 4, minW: WIDGETS.pccPosition.defaultLayout.minW, minH: WIDGETS.pccPosition.defaultLayout.minH },
-    { i: 'aggregateLockView', x: 6, y: 9, w: 6, h: 3, minW: WIDGETS.aggregateLockView.defaultLayout.minW, minH: WIDGETS.aggregateLockView.defaultLayout.minH },
-    { i: 'loanMarket', x: 0, y: 13, w: 6, h: 3, minW: WIDGETS.loanMarket.defaultLayout.minW, minH: WIDGETS.loanMarket.defaultLayout.minH },
-    { i: 'loanPosition', x: 6, y: 13, w: 6, h: 3, minW: WIDGETS.loanPosition.defaultLayout.minW, minH: WIDGETS.loanPosition.defaultLayout.minH },
-    { i: 'liquidationRisk', x: 0, y: 16, w: 6, h: 2, minW: WIDGETS.liquidationRisk.defaultLayout.minW, minH: WIDGETS.liquidationRisk.defaultLayout.minH },
-    { i: 'foundationReport', x: 6, y: 16, w: 6, h: 3, minW: WIDGETS.foundationReport.defaultLayout.minW, minH: WIDGETS.foundationReport.defaultLayout.minH },
-    { i: 'yieldOverview', x: 0, y: 18, w: 6, h: 2, minW: WIDGETS.yieldOverview.defaultLayout.minW, minH: WIDGETS.yieldOverview.defaultLayout.minH },
-    { i: 'adapterStatus', x: 6, y: 19, w: 6, h: 2, minW: WIDGETS.adapterStatus.defaultLayout.minW, minH: WIDGETS.adapterStatus.defaultLayout.minH },
+    { i: 'overview', x: 0, y: 0, w: 6, h: 5, minW: 4, minH: 3 },
+    { i: 'pccPosition', x: 6, y: 0, w: 6, h: 5, minW: 4, minH: 3 },
+    { i: 'lockMintPortfolio', x: 0, y: 5, w: 6, h: 4, minW: 4, minH: 3 },
+    { i: 'aggregateLockView', x: 6, y: 5, w: 6, h: 4, minW: 4, minH: 3 },
+    { i: 'vestingTracker', x: 0, y: 9, w: 6, h: 4, minW: 4, minH: 3 },
+    { i: 'foundationReport', x: 6, y: 9, w: 6, h: 4, minW: 4, minH: 3 },
+    { i: 'yieldOverview', x: 0, y: 13, w: 6, h: 3, minW: 4, minH: 2 },
+    { i: 'adapterStatus', x: 6, y: 13, w: 6, h: 3, minW: 4, minH: 2 },
+    { i: 'loanMarket', x: 0, y: 16, w: 6, h: 3, minW: 4, minH: 2 },
+    { i: 'loanPosition', x: 6, y: 16, w: 6, h: 3, minW: 4, minH: 2 },
+    { i: 'liquidationRisk', x: 0, y: 19, w: 12, h: 3, minW: 4, minH: 2 },
   ],
   operator: [
     createLayoutItem('systemOverview', 0, 0),

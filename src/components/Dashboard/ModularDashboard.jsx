@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Responsive, WidthProvider } from 'react-grid-layout/legacy';
 import useLayoutPersistence from '../../hooks/useLayoutPersistence';
 import { WIDGETS } from '../../utils/widgetRegistry';
@@ -20,6 +20,9 @@ import RiskDashboardPanel from './RiskDashboardPanel';
 import FoundationSyncPanel from './FoundationSyncPanel';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
+
+const ROW_HEIGHT = 70;
+const MARGIN_Y = 10;
 
 const SIDEBAR_STORAGE_KEY = 'helix-sidebar-collapsed';
 
@@ -54,13 +57,15 @@ const COMPONENT_MAP = {
 function createPlaceholderComponent(widgetId) {
   return function Placeholder() {
     return (
-      <div className="flex items-center justify-center h-full text-muted text-xs font-mono">
-        {widgetId}
-        {' '}
-        — coming soon
+      <div className="flex items-center justify-center h-full text-muted text-[11px] font-mono">
+        {widgetId} — coming soon
       </div>
     );
   };
+}
+
+function pxToGridH(px) {
+  return Math.max(2, Math.ceil((px + MARGIN_Y) / (ROW_HEIGHT + MARGIN_Y)));
 }
 
 export default function ModularDashboard({ role }) {
@@ -72,8 +77,32 @@ export default function ModularDashboard({ role }) {
     resetLayout,
     addWidget,
     removeWidget,
+    updateWidgetHeight,
   } = useLayoutPersistence(role);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(getInitialSidebarCollapsed);
+  const measuredHeights = useRef({});
+
+  // Clear cached measurements on window resize (zoom) so widgets re-measure
+  useEffect(() => {
+    const handleResize = () => {
+      measuredHeights.current = {};
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleContentResize = useCallback(
+    (widgetId, heightPx) => {
+      const neededH = pxToGridH(heightPx);
+      const prev = measuredHeights.current[widgetId];
+      if (prev === neededH) return;
+      measuredHeights.current[widgetId] = neededH;
+      if (updateWidgetHeight) {
+        updateWidgetHeight(widgetId, neededH);
+      }
+    },
+    [updateWidgetHeight]
+  );
 
   const activeWidgetIds = Array.isArray(layouts?.lg)
     ? layouts.lg.map((item) => item.i)
@@ -97,71 +126,56 @@ export default function ModularDashboard({ role }) {
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
       <div
-        className={`min-w-0 flex-1 transition-all duration-200 ${sidebarCollapsed ? 'ml-14' : 'ml-56'}`}
+        className={`min-w-0 flex-1 transition-all duration-200 ${
+          sidebarCollapsed ? 'ml-14' : 'ml-[220px]'
+        }`}
       >
         <ResponsiveGridLayout
           layouts={layouts}
           breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 0 }}
           cols={{ lg: 12, md: 10, sm: 6, xs: 1 }}
-          rowHeight={80}
+          rowHeight={ROW_HEIGHT}
           isDraggable={!isLocked}
           isResizable={!isLocked}
           onLayoutChange={onLayoutChange}
           draggableHandle=".widget-drag-handle"
           compactType="vertical"
-          margin={[12, 12]}
+          margin={[MARGIN_Y, MARGIN_Y]}
         >
           {activeWidgetIds.map((widgetId) => {
-          const widget = WIDGETS[widgetId];
-          const Component =
-            widget && widget.component
-              ? COMPONENT_MAP[widget.component]
-              : undefined;
+            const widget = WIDGETS[widgetId];
+            const Component = widget?.component ? COMPONENT_MAP[widget.component] : undefined;
 
-          if (!widget) {
-            const Placeholder = createPlaceholderComponent(widgetId);
+            if (!widget || !Component) {
+              const Placeholder = createPlaceholderComponent(widgetId);
+              return (
+                <div key={widgetId}>
+                  <WidgetWrapper
+                    widgetId={widgetId}
+                    component={Placeholder}
+                    title={widget?.title || widgetId}
+                    category={widget?.category}
+                    isLocked={isLocked}
+                    onRemove={() => removeWidget(widgetId)}
+                    onContentResize={handleContentResize}
+                  />
+                </div>
+              );
+            }
+
             return (
               <div key={widgetId}>
                 <WidgetWrapper
                   widgetId={widgetId}
-                  component={Placeholder}
-                  title={widgetId}
-                  category={undefined}
-                  isLocked={isLocked}
-                  onRemove={() => removeWidget(widgetId)}
-                />
-              </div>
-            );
-          }
-
-          if (!Component) {
-            const Placeholder = createPlaceholderComponent(widgetId);
-            return (
-              <div key={widgetId}>
-                <WidgetWrapper
-                  widgetId={widgetId}
-                  component={Placeholder}
+                  component={Component}
                   title={widget.title}
                   category={widget.category}
                   isLocked={isLocked}
                   onRemove={() => removeWidget(widgetId)}
+                  onContentResize={handleContentResize}
                 />
               </div>
             );
-          }
-
-          return (
-            <div key={widgetId}>
-              <WidgetWrapper
-                widgetId={widgetId}
-                component={Component}
-                title={widget.title}
-                category={widget.category}
-                isLocked={isLocked}
-                onRemove={() => removeWidget(widgetId)}
-              />
-            </div>
-          );
           })}
         </ResponsiveGridLayout>
       </div>

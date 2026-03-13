@@ -5,17 +5,16 @@ import { useHelixData } from '../../context/HelixDataContext';
 import BurnPCCModal from './BurnPCCModal';
 import BorrowModal from './BorrowModal';
 
-function Metric({ label, value, color = 'text-foreground' }) {
+function Metric({ label, value, color }) {
   return (
-    <div>
-      <div className="text-muted text-xs font-sans mb-1">{label}</div>
-      <div className={`text-lg font-semibold font-mono ${color}`}>{value}</div>
+    <div className="stat-block">
+      <div className="label-mono text-[9px] mb-1.5">{label}</div>
+      <div className={`text-[15px] font-bold font-mono leading-none ${color || 'text-foreground'}`}>
+        {value}
+      </div>
     </div>
   );
 }
-
-const actionButtonClass =
-  'w-full py-2 rounded-lg font-mono font-medium text-sm tracking-wide border border-border text-secondary hover:border-accent hover:text-accent hover:bg-accent/5 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-secondary disabled:hover:bg-transparent';
 
 export default function PCCPositionPanel() {
   const { pccSummary, loading } = usePCCData();
@@ -23,126 +22,111 @@ export default function PCCPositionPanel() {
   const { refreshData } = useHelixData();
   const [activeModal, setActiveModal] = useState(null);
 
-  const handleSuccess = async () => {
-    await refreshData?.();
-  };
-
-  let panelContent;
-  let headerRight = null;
+  const handleSuccess = async () => { await refreshData?.(); };
 
   if (loading) {
-    panelContent = (
-      <div className="text-secondary text-sm font-sans animate-pulse">Loading...</div>
-    );
-  } else if (!pccSummary || (pccSummary.totalMinted === 0 && pccSummary.eligibleToMint === 0)) {
-    panelContent = (
-      <div className="py-4">
-        <p className="text-secondary text-sm font-sans">No pCC tokens found.</p>
-        <p className="text-muted text-xs font-sans mt-1">Lock CC in a Compliance Vault to become eligible for pCC minting.</p>
+    return (
+      <div className="px-4 py-6">
+        <div className="space-y-3">
+          <div className="h-4 w-20 rounded bg-elevated animate-pulse" />
+          <div className="h-8 w-28 rounded bg-elevated animate-pulse" />
+        </div>
       </div>
     );
-  } else {
-    const s = pccSummary;
-    headerRight = (
-      <span className="text-xs font-mono text-accent">
-        {s.totalMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })} pCC
-      </span>
+  }
+
+  if (!pccSummary || (pccSummary.totalMinted === 0 && pccSummary.eligibleToMint === 0)) {
+    return (
+      <div className="px-4 py-6 flex flex-col items-center justify-center text-center">
+        <div className="w-10 h-10 rounded-full bg-accent-muted flex items-center justify-center mb-3">
+          <span className="text-accent text-lg">◎</span>
+        </div>
+        <p className="text-secondary text-[13px] font-medium mb-1">No pCC Tokens</p>
+        <p className="text-muted text-[11px]">Lock CC to become eligible for minting</p>
+      </div>
     );
-    panelContent = (
-      <>
-        {/* Summary metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <Metric label="Total Minted" value={s.totalMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })} />
-          <Metric label="Pledged to Lending" value={s.totalPledged.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-warning" />
-          <Metric label="Free (Unpledged)" value={s.totalFree.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-success" />
-          <Metric label="Eligible to Mint" value={s.eligibleToMint.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-accent" />
+  }
+
+  const s = pccSummary;
+  const pledgedPct = s.totalMinted > 0 ? ((s.totalPledged / s.totalMinted) * 100) : 0;
+  const freePct = s.totalMinted > 0 ? ((s.totalFree / s.totalMinted) * 100) : 0;
+
+  return (
+    <>
+      <div className="px-4 py-3">
+        {/* Hero number */}
+        <div className="mb-4">
+          <div className="label-mono text-[9px] mb-1">Total pCC</div>
+          <div className="text-foreground text-3xl font-bold font-mono leading-none">
+            {s.totalMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+          </div>
         </div>
 
-        {/* Utilization bar — pledged vs free out of total minted */}
+        {/* Utilization bar */}
         {s.totalMinted > 0 && (
           <div className="mb-4">
-            <div className="flex justify-between text-xs font-sans mb-1">
-              <span className="text-muted">Pledged: {((s.totalPledged / s.totalMinted) * 100).toFixed(1)}%</span>
-              <span className="text-muted">Free: {((s.totalFree / s.totalMinted) * 100).toFixed(1)}%</span>
+            <div className="flex justify-between text-[10px] font-mono mb-1.5">
+              <span className="text-warning">Pledged {pledgedPct.toFixed(1)}%</span>
+              <span className="text-success">Free {freePct.toFixed(1)}%</span>
             </div>
-            <div className="h-1.5 bg-border rounded-full overflow-hidden flex">
-              <div
-                className="h-full bg-warning rounded-l-full"
-                style={{ width: `${(s.totalPledged / s.totalMinted) * 100}%` }}
-              />
-              <div
-                className="h-full bg-success rounded-r-full"
-                style={{ width: `${(s.totalFree / s.totalMinted) * 100}%` }}
-              />
+            <div className="progress-track flex">
+              <div className="h-full rounded-l-full bg-warning" style={{ width: `${pledgedPct}%` }} />
+              <div className="h-full rounded-r-full bg-success" style={{ width: `${freePct}%` }} />
             </div>
           </div>
         )}
+
+        {/* Metrics grid */}
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <Metric label="Pledged" value={s.totalPledged.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-warning" />
+          <Metric label="Free" value={s.totalFree.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-success" />
+          <Metric label="Eligible to Mint" value={s.eligibleToMint.toLocaleString(undefined, { maximumFractionDigits: 2 })} color="text-accent" />
+          <Metric label="Tokens" value={String(s.tokens.length)} />
+        </div>
 
         {/* Token list */}
         {s.tokens.length > 0 && (
-          <div className="border-t border-border pt-3">
-            <div className="text-muted text-xs font-sans mb-2">Tokens</div>
-            {s.tokens.map((token) => (
-              <div key={token.contractId} className="flex justify-between items-baseline py-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="text-secondary text-xs font-mono">
-                    {token.tokenId ? `${token.tokenId.slice(0, 8)}...` : '—'}
+          <div className="mb-4">
+            <div className="divider mb-2" />
+            <div className="space-y-1">
+              {s.tokens.map((token) => (
+                <div key={token.contractId} className="flex justify-between items-center py-1.5 px-2 rounded-lg hover:bg-elevated transition-colors">
+                  <div className="flex items-center gap-2">
+                    <span className="text-muted text-[10px] font-mono">
+                      {token.tokenId ? `${token.tokenId.slice(0, 6)}…${token.tokenId.slice(-4)}` : '—'}
+                    </span>
+                    {token.pledged && <span className="badge badge-warning text-[8px]">Pledged</span>}
+                  </div>
+                  <span className="text-foreground text-[12px] font-mono font-semibold">
+                    {token.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </span>
-                  {token.pledged && (
-                    <span className="text-warning text-xs font-mono">pledged</span>
-                  )}
                 </div>
-                <span className="text-foreground text-xs font-mono">
-                  {token.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} pCC
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 
-        {/* pCC Actions */}
-        <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
+        {/* Actions */}
+        <div className="flex gap-2">
           <button
             onClick={() => setActiveModal('borrow')}
             disabled={!complianceSummary || s.totalFree <= 0}
-            className={actionButtonClass}
-            title={!complianceSummary ? 'No vault' : s.totalFree <= 0 ? 'No unpledged pCC to borrow against' : ''}
+            className="btn btn-primary btn-sm flex-1"
           >
             Borrow
           </button>
           <button
             onClick={() => setActiveModal('burn')}
             disabled={s.totalMinted <= 0}
-            className={actionButtonClass}
-            title={s.totalMinted <= 0 ? 'No pCC to redeem' : ''}
+            className="btn btn-ghost btn-sm flex-1"
           >
-            Redeem pCC for CC
+            Redeem
           </button>
         </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div className="px-4 pb-4 pt-2">
-        <div className="flex justify-end mb-2">
-          {headerRight}
-        </div>
-        {panelContent}
       </div>
-      <BorrowModal
-        isOpen={activeModal === 'borrow'}
-        onClose={() => setActiveModal(null)}
-        complianceSummary={complianceSummary}
-        onSuccess={handleSuccess}
-      />
-      <BurnPCCModal
-        isOpen={activeModal === 'burn'}
-        onClose={() => setActiveModal(null)}
-        complianceSummary={complianceSummary}
-        onSuccess={handleSuccess}
-      />
+
+      <BorrowModal isOpen={activeModal === 'borrow'} onClose={() => setActiveModal(null)} complianceSummary={complianceSummary} onSuccess={handleSuccess} />
+      <BurnPCCModal isOpen={activeModal === 'burn'} onClose={() => setActiveModal(null)} complianceSummary={complianceSummary} onSuccess={handleSuccess} />
     </>
   );
 }

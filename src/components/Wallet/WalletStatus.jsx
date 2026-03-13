@@ -1,6 +1,7 @@
 function getDisplayName(party) {
   if (!party) return '';
-  return party.displayName || party.identifier || '';
+  const name = party.displayName || party.identifier || '';
+  return name.length > 12 ? `${name.slice(0, 6)}...${name.slice(-4)}` : name;
 }
 
 export default function WalletStatus({ user, onDisconnect, onOpenModal }) {
@@ -8,25 +9,32 @@ export default function WalletStatus({ user, onDisconnect, onOpenModal }) {
   const isConnected = !!user;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2">
       <button
         type="button"
         onClick={onOpenModal}
-        className="flex items-center gap-2 text-left hover:opacity-80 transition-opacity"
+        className="btn btn-ghost btn-sm gap-2"
       >
-        <span
-          className={`w-2 h-2 rounded-full shrink-0 ${isConnected ? 'bg-success' : 'bg-muted'}`}
-        />
-        <span className="text-muted text-xs font-sans">Canton</span>
-        <span className="font-mono text-sm text-foreground">{displayName || '—'}</span>
-        <span className="text-secondary text-xs">▼</span>
+        <span className="relative flex h-2 w-2">
+          <span
+            className={`absolute inset-0 rounded-full ${
+              isConnected ? 'bg-success live-dot' : 'bg-muted'
+            }`}
+          />
+        </span>
+        <span className="font-mono text-[11px] text-foreground">
+          {displayName || 'Connect'}
+        </span>
       </button>
-      <button
-        onClick={onDisconnect}
-        className="px-4 py-2 border border-border rounded text-sm font-sans font-medium hover:border-danger hover:text-danger transition-colors"
-      >
-        Logout
-      </button>
+      {isConnected && (
+        <button
+          type="button"
+          onClick={onDisconnect}
+          className="btn btn-ghost btn-sm text-muted hover:text-danger text-[11px]"
+        >
+          Disconnect
+        </button>
+      )}
     </div>
   );
 }

@@ -6,16 +6,23 @@ import { useHelixData } from '../../context/HelixDataContext';
 import MintPCCModal from './MintPCCModal';
 import ComplianceDepositModal from './ComplianceDepositModal';
 
+const TYPE_BADGES = {
+  Compliance: 'badge-accent',
+  Yield: 'badge-warning',
+};
+
 function PositionRow({ type, label, value, sublabel }) {
   return (
-    <div className="flex justify-between items-center py-2.5 border-b border-border last:border-b-0">
-      <div>
-        <div className="text-foreground text-sm font-sans">{label}</div>
-        {sublabel && <div className="text-muted text-xs font-sans mt-0.5">{sublabel}</div>}
+    <div className="flex justify-between items-center py-2.5 px-3 rounded-xl hover:bg-elevated transition-colors group">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="text-foreground text-[13px] font-medium">{label}</span>
+          <span className={`badge ${TYPE_BADGES[type] || 'badge-accent'} text-[8px]`}>{type}</span>
+        </div>
+        {sublabel && <div className="text-muted text-[10px] mt-0.5">{sublabel}</div>}
       </div>
-      <div className="text-right">
-        <div className="text-primary text-base font-semibold font-mono">{value}</div>
-        <div className="text-muted text-xs font-mono">{type}</div>
+      <div className="text-right shrink-0 ml-3">
+        <div className="text-foreground text-[15px] font-bold font-mono">{value}</div>
       </div>
     </div>
   );
@@ -29,15 +36,16 @@ export default function V2PortfolioPanel() {
   const [activeModal, setActiveModal] = useState(null);
 
   const loading = compLoading || yieldLoading;
-
-  const handleSuccess = async () => {
-    if (refreshData) await refreshData();
-  };
+  const handleSuccess = async () => { if (refreshData) await refreshData(); };
 
   if (loading) {
     return (
-      <div className="px-4 pb-4 pt-2">
-        <div className="text-secondary text-sm font-sans animate-pulse">Loading...</div>
+      <div className="px-4 py-6">
+        <div className="space-y-3">
+          <div className="h-4 w-20 rounded bg-elevated animate-pulse" />
+          <div className="h-12 w-full rounded-xl bg-elevated animate-pulse" />
+          <div className="h-12 w-full rounded-xl bg-elevated animate-pulse" />
+        </div>
       </div>
     );
   }
@@ -47,67 +55,66 @@ export default function V2PortfolioPanel() {
 
   if (!hasCompliance && !hasYield) {
     return (
-      <div className="px-4 pb-4 pt-2">
-        <div className="py-4">
-          <p className="text-secondary text-sm font-sans">No positions yet.</p>
-          <p className="text-muted text-xs font-sans mt-1">Deploy a vault to see your portfolio.</p>
+      <div className="px-4 py-6 flex flex-col items-center justify-center text-center">
+        <div className="w-10 h-10 rounded-full bg-accent-muted flex items-center justify-center mb-3">
+          <span className="text-accent text-lg">⊞</span>
         </div>
+        <p className="text-secondary text-[13px] font-medium mb-1">No Positions</p>
+        <p className="text-muted text-[11px]">Deploy a vault to see your portfolio</p>
       </div>
     );
   }
 
   const canMint = hasCompliance && (complianceSummary.lockTier ?? 0) > 0 && (pccSummary?.eligibleToMint ?? 0) > 0;
+  const positionCount = (hasCompliance ? 1 : 0) + (hasYield ? yieldSummary.vaults.length : 0);
 
   return (
     <>
-      <div className="px-4 pb-4 pt-2">
-        {hasCompliance && (
-          <>
-            <PositionRow
-              type="Compliance"
-              label={`CC Locked — Tier ${complianceSummary.lockTier}`}
-              value={`${complianceSummary.lockedCC.toLocaleString(undefined, { maximumFractionDigits: 2 })} CC`}
-              sublabel={`${complianceSummary.pccMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })} pCC minted`}
-            />
-            <PositionRow
-              type="Compliance"
-              label="Total pCC Minted"
-              value={complianceSummary.pccMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-            />
-          </>
-        )}
-
-        {hasYield && yieldSummary.vaults.map((v) => (
-          <PositionRow
-            key={v.contractId}
-            type="Yield"
-            label={v.asset || 'Yield Vault'}
-            value={`${v.depositedAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${v.asset || ''}`}
-            sublabel={`${v.vaultShares.toLocaleString(undefined, { maximumFractionDigits: 4 })} shares`}
-          />
-        ))}
-
-        <div className="mt-3 pt-3 border-t border-border flex justify-between">
-          <span className="text-muted text-xs font-sans">Positions</span>
-          <span className="text-foreground text-xs font-mono">
-            {(hasCompliance ? 1 : 0) + (hasYield ? yieldSummary.vaults.length : 0)}
-          </span>
+      <div className="px-4 py-3">
+        {/* Position count */}
+        <div className="flex items-center justify-between mb-3">
+          <span className="label-mono text-[9px]">{positionCount} Position{positionCount !== 1 ? 's' : ''}</span>
         </div>
 
-        <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
+        {/* Position rows */}
+        <div className="space-y-1 mb-4">
           {hasCompliance && (
-            <button
-              onClick={() => setActiveModal('lock')}
-              className="w-full py-2 rounded-lg font-mono font-medium text-sm tracking-wide border border-accent/40 text-accent hover:border-accent hover:text-accent hover:bg-accent/5 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-secondary disabled:hover:bg-transparent"
-            >
-              Lock
+            <>
+              <PositionRow
+                type="Compliance"
+                label={`CC Locked — Tier ${complianceSummary.lockTier}`}
+                value={`${complianceSummary.lockedCC.toLocaleString(undefined, { maximumFractionDigits: 2 })} CC`}
+                sublabel={`${complianceSummary.pccMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })} pCC minted`}
+              />
+              <PositionRow
+                type="Compliance"
+                label="Total pCC"
+                value={complianceSummary.pccMinted.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              />
+            </>
+          )}
+          {hasYield && yieldSummary.vaults.map((v) => (
+            <PositionRow
+              key={v.contractId}
+              type="Yield"
+              label={v.asset || 'Yield Vault'}
+              value={`${v.depositedAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${v.asset || ''}`}
+              sublabel={`${v.vaultShares.toLocaleString(undefined, { maximumFractionDigits: 4 })} shares`}
+            />
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2">
+          {hasCompliance && (
+            <button onClick={() => setActiveModal('lock')} className="btn btn-secondary btn-sm flex-1">
+              Lock CC
             </button>
           )}
           <button
             onClick={() => setActiveModal('mint')}
             disabled={!canMint}
-            className="w-full py-2 rounded-lg font-mono font-medium text-sm tracking-wide border border-border text-secondary hover:border-accent hover:text-accent hover:bg-accent/5 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-secondary disabled:hover:bg-transparent"
-            title={!hasCompliance ? 'No vault' : (complianceSummary.lockTier ?? 0) <= 0 ? 'Lock CC at a tier first' : (pccSummary?.eligibleToMint ?? 0) <= 0 ? 'No eligible amount to mint' : ''}
+            className="btn btn-gradient btn-sm flex-1"
           >
             Mint pCC
           </button>
@@ -115,20 +122,9 @@ export default function V2PortfolioPanel() {
       </div>
 
       {hasCompliance && (
-        <ComplianceDepositModal
-          isOpen={activeModal === 'lock'}
-          onClose={() => setActiveModal(null)}
-          complianceSummary={complianceSummary}
-          onSuccess={handleSuccess}
-          initialTab="lock"
-        />
+        <ComplianceDepositModal isOpen={activeModal === 'lock'} onClose={() => setActiveModal(null)} complianceSummary={complianceSummary} onSuccess={handleSuccess} initialTab="lock" />
       )}
-      <MintPCCModal
-        isOpen={activeModal === 'mint'}
-        onClose={() => setActiveModal(null)}
-        complianceSummary={complianceSummary}
-        onSuccess={handleSuccess}
-      />
+      <MintPCCModal isOpen={activeModal === 'mint'} onClose={() => setActiveModal(null)} complianceSummary={complianceSummary} onSuccess={handleSuccess} />
     </>
   );
 }

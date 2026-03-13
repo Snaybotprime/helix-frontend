@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getDefaultLayout, WIDGETS } from '../utils/widgetRegistry';
 
 const STORAGE_KEY = 'helix-dashboard-layout';
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 5;
 
 const getStorage = () => {
   if (typeof window === 'undefined') {
@@ -246,6 +246,25 @@ export default function useLayoutPersistence(role) {
     [layouts, saveLayout]
   );
 
+  const updateWidgetHeight = useCallback(
+    (widgetId, newH) => {
+      setLayouts((prev) => {
+        const lgLayout = prev?.lg;
+        if (!Array.isArray(lgLayout)) return prev;
+
+        const item = lgLayout.find((it) => it.i === widgetId);
+        if (!item || item.h === newH) return prev;
+
+        const updatedLg = lgLayout.map((it) =>
+          it.i === widgetId ? { ...it, h: newH } : it
+        );
+
+        return generateResponsiveLayouts(updatedLg);
+      });
+    },
+    []
+  );
+
   return {
     layouts,
     isLocked,
@@ -254,5 +273,6 @@ export default function useLayoutPersistence(role) {
     resetLayout,
     addWidget,
     removeWidget,
+    updateWidgetHeight,
   };
 }
